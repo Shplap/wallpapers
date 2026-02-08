@@ -17,8 +17,7 @@
         "width": 1920,
         "height": 1080,
         "fullscreen": true,
-        "visible": false,
-        "transparent": true
+        "visible": false
       }
     ],
     "security": {

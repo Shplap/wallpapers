@@ -1,14 +1,5 @@
 import { Box, Entity, MouseButton, Vector } from "../types";
-import {
-  DEBUG,
-  mouseStates,
-  mousePos,
-  entities,
-  canvas,
-  ctx,
-  dpr,
-  drawBox,
-} from "../main";
+import * as GLOBAL from "../global";
 
 interface EmojiEntity extends Entity {
   content: string;
@@ -16,7 +7,10 @@ interface EmojiEntity extends Entity {
   inMouseBox: boolean;
 }
 
-const light = document.getElementById("light") as HTMLDivElement;
+const light = document.createElement("div");
+light.id = "light";
+document.body.appendChild(light);
+
 const emojis: string[] = ["💀", "🥀", "🔥"];
 
 let mouseBoxCollisions = false;
@@ -42,7 +36,7 @@ function isInside(a: Box, b: Box) {
 }
 
 export function onMouseMove() {
-  if (mouseStates.get(MouseButton.Left)) {
+  if (GLOBAL.mouseStates.get(MouseButton.Left)) {
     if (mouseBoxCollisionsTimeout) {
       clearTimeout(mouseBoxCollisionsTimeout);
       mouseBoxCollisionsTimeout = null;
@@ -50,18 +44,18 @@ export function onMouseMove() {
     mouseBoxCollisions = false;
 
     if (!mouseBox.left || !mouseBox.top) {
-      mouseBox.left = mousePos.x;
-      mouseBox.top = mousePos.y;
+      mouseBox.left = GLOBAL.mousePos.x;
+      mouseBox.top = GLOBAL.mousePos.y;
     } else {
-      mouseBox.right = mousePos.x;
-      mouseBox.bottom = mousePos.y;
+      mouseBox.right = GLOBAL.mousePos.x;
+      mouseBox.bottom = GLOBAL.mousePos.y;
     }
 
     mouseBoxCollisionsTimeout = setTimeout(() => {
       mouseBoxCollisions = true;
       mouseBoxCollisionsTimeout = null;
 
-      entities.forEach((entity) => {
+      GLOBAL.entities.forEach((entity) => {
         const { position, metrics } = entity as EmojiEntity;
 
         const collisionBox: Box = {
@@ -74,21 +68,21 @@ export function onMouseMove() {
         if (isInside(collisionBox, mouseBox as Box))
           (entity as EmojiEntity).inMouseBox = true;
       });
-    }, 50);
+    }, 250);
   }
 
   light.style.opacity = "1";
-  light.style.setProperty("--x", `${mousePos.x}px`);
-  light.style.setProperty("--y", `${mousePos.y}px`);
+  light.style.setProperty("--x", `${GLOBAL.mousePos.x}px`);
+  light.style.setProperty("--y", `${GLOBAL.mousePos.y}px`);
 }
 
 export function onMouseDown() {
   if (!mouseBox.left || !mouseBox.top) {
-    mouseBox.left = mousePos.x;
-    mouseBox.top = mousePos.y;
+    mouseBox.left = GLOBAL.mousePos.x;
+    mouseBox.top = GLOBAL.mousePos.y;
   } else {
-    mouseBox.right = mousePos.x;
-    mouseBox.bottom = mousePos.y;
+    mouseBox.right = GLOBAL.mousePos.x;
+    mouseBox.bottom = GLOBAL.mousePos.y;
   }
 }
 
@@ -98,15 +92,17 @@ export function onMouseUp() {
   mouseBox.right = undefined;
   mouseBox.bottom = undefined;
 
-  entities.forEach((entity) => {
+  GLOBAL.entities.forEach((entity) => {
     (entity as EmojiEntity).inMouseBox = false;
   });
 }
 
 export function onStart() {
+  GLOBAL.ctx.font = "1em serif";
+
   for (let i = 0; i < 100; i++) {
     const content = emojis[Math.floor(Math.random() * emojis.length)];
-    const metrics = ctx.measureText(content);
+    const metrics = GLOBAL.ctx.measureText(content);
 
     const position = new Vector(
       Math.random() *
@@ -124,7 +120,7 @@ export function onStart() {
       Math.random() - 0.5,
     ).normalize();
 
-    entities.set(entities.size, {
+    GLOBAL.entities.set(GLOBAL.entities.size, {
       content,
       metrics,
       position,
@@ -146,8 +142,8 @@ export function onEntityUpdate(entity: Entity) {
 
   handleCollisions(entity, collisionBox, mouseBox as Box);
 
-  if (DEBUG) drawBox(collisionBox);
-  ctx.fillText(content, position.x, position.y);
+  if (GLOBAL.DEBUG) GLOBAL.drawBox(collisionBox);
+  GLOBAL.ctx.fillText(content, position.x, position.y);
 }
 
 function handleCollisions(entity: Entity, collisionBox: Box, mouseBox: Box) {
@@ -156,9 +152,9 @@ function handleCollisions(entity: Entity, collisionBox: Box, mouseBox: Box) {
     ? mouseBox
     : {
         top: 0,
-        bottom: canvas.height / dpr,
+        bottom: GLOBAL.canvas.height / GLOBAL.dpr,
         left: 0,
-        right: canvas.width / dpr,
+        right: GLOBAL.canvas.width / GLOBAL.dpr,
       };
 
   // Bounce inside box
@@ -221,7 +217,7 @@ function handleCollisions(entity: Entity, collisionBox: Box, mouseBox: Box) {
 }
 
 export function onUpdate() {
-  if (DEBUG)
+  if (GLOBAL.DEBUG)
     if (mouseBox.left && mouseBox.top && mouseBox.right && mouseBox.bottom)
-      drawBox(mouseBox as Box);
+      GLOBAL.drawBox(mouseBox as Box);
 }
