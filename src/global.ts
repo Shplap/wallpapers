@@ -13,7 +13,6 @@ canvas.width = Math.floor(canvasRect.width * dpr);
 canvas.height = Math.floor(canvasRect.height * dpr);
 
 export const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-ctx.translate(0.5, 0.5);
 ctx.scale(dpr, dpr);
 if (DEBUG) ctx.strokeStyle = "green";
 

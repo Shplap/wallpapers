@@ -1,6 +1,8 @@
+use crate::audio;
+use tauri::{AppHandle, Emitter, WebviewWindow};
+
 use mouse_position::mouse_position::Mouse;
 use raw_input::{Core, Display, Event, Listen};
-use tauri::{AppHandle, Emitter, WebviewWindow};
 use x_win::get_active_window;
 
 pub fn setup_input(app_handle: &AppHandle, window: WebviewWindow) {
@@ -12,10 +14,13 @@ pub fn setup_input(app_handle: &AppHandle, window: WebviewWindow) {
         Core::start().expect("Failed to start raw-input core");
     });
     Listen::start();
-    let app_handle = app_handle.clone();
+    let input_app_handle = app_handle.clone();
     Listen::subscribe(move |event| {
-        input_callback(&app_handle, &event, scale);
+        input_callback(&input_app_handle, &event, scale);
     });
+
+    let audio_app_handle = app_handle.clone();
+    audio::setup_audio(&audio_app_handle);
 }
 
 fn start_fullscreen_watcher(app_handle: &AppHandle, window: WebviewWindow) {
@@ -35,8 +40,10 @@ fn start_fullscreen_watcher(app_handle: &AppHandle, window: WebviewWindow) {
                             let _ = window.hide();
                         }
                         Listen::pause();
+                        audio::pause_audio();
                     } else {
                         Listen::resume();
+                        audio::play_audio();
                         if HIDE_WINDOW {
                             let _ = window.show();
                         }
